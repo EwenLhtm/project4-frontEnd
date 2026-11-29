@@ -1,154 +1,79 @@
-import { act, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { App } from "./App"
-import { renderWithProviders } from "./utils/test-utils"
 
-test("App should have correct initial render", () => {
-  renderWithProviders(<App />)
+test("shows the DataShare home screen and opens sign in", () => {
+  render(<App />)
 
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
+  expect(screen.getByText("Tu veux partager un fichier ?")).toBeInTheDocument()
+  fireEvent.click(screen.getByRole("button", { name: "Se connecter" }))
 
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
-
-  // The app should be rendered correctly
-  expect(screen.getByText(/learn/i)).toBeInTheDocument()
-
-  // Initial state: count should be 0, incrementValue should be 2
-  expect(countLabel).toHaveTextContent("0")
-  expect(incrementValueInput).toHaveValue(2)
+  expect(screen.getByRole("heading", { name: "Connexion" })).toBeInTheDocument()
 })
 
-test("Increment value and Decrement value should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+test("shows the upload flow after selecting a file", () => {
+  render(<App />)
 
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
-
-  const incrementValueButton =
-    screen.getByLabelText<HTMLButtonElement>("Increment value")
-
-  const decrementValueButton =
-    screen.getByLabelText<HTMLButtonElement>("Decrement value")
-
-  // Click on "+" => Count should be 1
-  await user.click(incrementValueButton)
-  expect(countLabel).toHaveTextContent("1")
-
-  // Click on "-" => Count should be 0
-  await user.click(decrementValueButton)
-  expect(countLabel).toHaveTextContent("0")
-})
-
-test("Add Amount should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
-
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
-
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
-
-  const addAmountButton = screen.getByText<HTMLButtonElement>("Add Amount")
-
-  // "Add Amount" button is clicked => Count should be 2
-  await user.click(addAmountButton)
-  expect(countLabel).toHaveTextContent("2")
-
-  // incrementValue is 2, click on "Add Amount" => Count should be 4
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "2")
-  await user.click(addAmountButton)
-  expect(countLabel).toHaveTextContent("4")
-
-  // [Negative number] incrementValue is -1, click on "Add Amount" => Count should be 3
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "-1")
-  await user.click(addAmountButton)
-  expect(countLabel).toHaveTextContent("3")
-})
-
-it("Add Async should work as expected", async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true })
-
-  const { user } = renderWithProviders(<App />)
-
-  const addAsyncButton = screen.getByText<HTMLButtonElement>("Add Async")
-
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
-
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
-
-  await user.click(addAsyncButton)
-
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500)
+  const fileInput = screen.getByLabelText("Sélectionner un fichier")
+  const file = new File(["contenu de test"], "document.txt", {
+    type: "text/plain",
   })
 
-  // "Add Async" button is clicked => Count should be 2
-  expect(countLabel).toHaveTextContent("2")
+  fireEvent.change(fileInput, { target: { files: [file] } })
 
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "2")
-
-  await user.click(addAsyncButton)
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500)
-  })
-
-  // incrementValue is 2, click on "Add Async" => Count should be 4
-  expect(countLabel).toHaveTextContent("4")
-
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "-1")
-  await user.click(addAsyncButton)
-
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(500)
-  })
-
-  // [Negative number] incrementValue is -1, click on "Add Async" => Count should be 3
-  expect(countLabel).toHaveTextContent("3")
-
-  vi.useRealTimers()
+  expect(
+    screen.getByRole("heading", { name: "Ajouter un fichier" }),
+  ).toBeInTheDocument()
+  expect(screen.getByText("document.txt")).toBeInTheDocument()
 })
 
-test("Add If Odd should work as expected", async () => {
-  const { user } = renderWithProviders(<App />)
+test("completes the local upload preview", () => {
+  render(<App />)
 
-  const countLabel = screen.getByLabelText<HTMLLabelElement>("Count")
+  const fileInput = screen.getByLabelText("Sélectionner un fichier")
+  const file = new File(["contenu de test"], "document.txt", {
+    type: "text/plain",
+  })
 
-  const addIfOddButton = screen.getByText<HTMLButtonElement>("Add If Odd")
+  fireEvent.change(fileInput, { target: { files: [file] } })
+  fireEvent.click(screen.getByRole("button", { name: /Téléverser/ }))
 
-  const incrementValueInput = screen.getByLabelText<HTMLInputElement>(
-    "Set increment amount",
-  )
+  expect(screen.getByText(/Félicitations/)).toBeInTheDocument()
+  expect(
+    screen.getByText(/aucun fichier n'a été envoyé à un serveur/),
+  ).toBeInTheDocument()
+})
 
-  const incrementValueButton =
-    screen.getByLabelText<HTMLButtonElement>("Increment value")
+test("opens the demo file dashboard after local sign in", () => {
+  render(<App />)
 
-  // "Add If Odd" button is clicked => Count should stay 0
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("0")
+  fireEvent.click(screen.getByRole("button", { name: "Se connecter" }))
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: "demo@example.com" },
+  })
+  fireEvent.change(screen.getByLabelText("Mot de passe"), {
+    target: { value: "password123" },
+  })
+  fireEvent.click(screen.getByRole("button", { name: "Connexion" }))
 
-  // Click on "+" => Count should be updated to 1
-  await user.click(incrementValueButton)
-  expect(countLabel).toHaveTextContent("1")
+  expect(
+    screen.getByRole("heading", { name: "Mes fichiers" }),
+  ).toBeInTheDocument()
+  expect(screen.getByText("vacances_ardeche.mp4")).toBeInTheDocument()
+})
 
-  // "Add If Odd" button is clicked => Count should be updated to 3
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("3")
+test("filters the dashboard to expired files", () => {
+  render(<App />)
 
-  // incrementValue is 1, click on "Add If Odd" => Count should be updated to 4
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "1")
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("4")
+  fireEvent.click(screen.getByRole("button", { name: "Se connecter" }))
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: "demo@example.com" },
+  })
+  fireEvent.change(screen.getByLabelText("Mot de passe"), {
+    target: { value: "password123" },
+  })
+  fireEvent.click(screen.getByRole("button", { name: "Connexion" }))
+  fireEvent.click(screen.getByRole("radio", { name: "Expiré" }))
 
-  // click on "Add If Odd" => Count should stay 4
-  await user.clear(incrementValueInput)
-  await user.type(incrementValueInput, "-1")
-  await user.click(addIfOddButton)
-  expect(countLabel).toHaveTextContent("4")
+  expect(screen.getByText("vacances_ardeche.mp4")).toBeInTheDocument()
+  expect(screen.queryByText("compo2.mp3")).not.toBeInTheDocument()
 })
