@@ -1,0 +1,36 @@
+import { CloudUpload } from "lucide-react"
+import { PageLayout } from "../components/common/PageLayout"
+import { useNavigate } from "react-router-dom";
+ 
+export default function HomePage() {
+  const navigate = useNavigate();
+  const isSignedIn: boolean = false;
+
+  function onChooseFile() {
+    navigate("/upload")
+  }
+  function onAction() {
+    navigate("/login")
+  }
+
+  return (
+    <PageLayout
+      actionLabel={isSignedIn ? "Mon espace" : "Se connecter"}
+      onAction={onAction}
+    >
+      <div className="flex flex-col items-center gap-7 text-center">
+        <h1 className="text-xl font-normal sm:text-2xl">
+          Tu veux partager un fichier ?
+        </h1>
+        <button
+          type="button"
+          onClick={onChooseFile}
+          aria-label="Choisir un fichier à partager"
+          className="grid size-[76px] place-items-center rounded-full bg-[#2b102d] text-white shadow-[0_0_0_12px_rgba(80,34,49,0.12)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#2b102d]"
+        >
+          <CloudUpload size={27} strokeWidth={1.8} aria-hidden="true" />
+        </button>
+      </div>
+    </PageLayout>
+  )
+}
