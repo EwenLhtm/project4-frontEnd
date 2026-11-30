@@ -1,9 +1,12 @@
-import { Input } from "../common/Input"
-import { PageLayout } from "../common/PageLayout"
-import { NoticeMessage } from "../common/NoticeMessage"
-import { buttonClass } from "../../utils/styles"
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Input } from "../common/Input";
+import { PageLayout } from "../common/PageLayout";
+import { NoticeMessage } from "../common/NoticeMessage";
+import { buttonClass } from "../../utils/styles";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { login, register } from "../../features/auth/authService";
+import type { LoginResponse, RegisterReponse } from "../../features/auth/auth.types";
+import type { Notice } from "../../utils/types";
 
 export function AuthForm({
   mode,
@@ -14,11 +17,44 @@ export function AuthForm({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
-  const notice = null;
+  const [notice, setNotice] = useState<Notice | null>(null);
 
-  function onSubmit() {
-    navigate('/dashboard');
+  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    setNotice(null);
+    
+    try {
+      if (mode == "login") {
+        const userData: LoginResponse = await login({
+          email,
+          password
+        });
+
+        const token = userData.token;
+        localStorage.setItem("token", token);
+
+        navigate("/dashboard");
+      } else if (mode == "register") {
+        await register({
+          email,
+          password,
+          passwordConfirmation
+        });
+
+        navigate("/login");
+      }
+    }catch (error: any) {
+      setNotice({
+        message: error.message,
+        variant: "error"
+      })
+    } finally {
+
+    }
+
   };
+
   function onSwitchMode() {
     console.log("test");
     if (mode === "login") {
@@ -73,10 +109,8 @@ export function AuthForm({
           <button type="submit" className={buttonClass}>
             {isLogin ? "Connexion" : "Créer mon compte"}
           </button>
+
           <NoticeMessage notice={notice} />
-          <p className="text-center text-[10px] text-[#777]">
-            Mode démonstration : aucune authentification serveur.
-          </p>
         </form>
       </section>
     </PageLayout>
