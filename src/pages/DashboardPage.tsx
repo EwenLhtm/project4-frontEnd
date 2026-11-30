@@ -5,20 +5,21 @@ import { buttonClass } from "../utils/styles"
 import type { FileRecord, Notice } from "../utils/types"
 import { getExpiryLabel } from "../utils/fileUtils"
 import { useNavigate } from "react-router-dom"
+import { useAppDispatch, useAppSelector } from "../hooks/redux"
+import { fetchFichier } from "../features/fichier/fichierSlice"
+import { useEffect } from "react"
+import type { Fichier } from "../features/fichier/fichier.types"
 
 export function DashboardPage() {
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
 
-  const files: FileRecord[] = [
-    {
-      id: 1,
-      name :"test",
-      size: 10,
-      expiresInDays: 1,
-      isExpired: false,
-      password: ""
-    }
-  ];
+  const { fichiers, error } = useAppSelector((state) => state.fichiers);
+
+  useEffect(() => {
+    dispatch(fetchFichier());
+  }, [dispatch]);
+
   const filter: string = "Tous";
   const notice: Notice | null = null;
 
@@ -35,11 +36,11 @@ export function DashboardPage() {
   };
 
   function onDelete(id: number) {};
-  function onOpenFile(file: FileRecord) {};
+  function onOpenFile(fichier: Fichier) {};
 
-  const visibleFiles = files.filter(file => {
-    if (filter === "active") return !file.isExpired
-    if (filter === "expired") return file.isExpired
+  const visibleFiles = fichiers.filter(fichier => {
+    if (filter === "active") return !fichier.isExpired
+    if (filter === "expired") return fichier.isExpired
     return true
   })
 
@@ -139,9 +140,6 @@ export function DashboardPage() {
               ))
             )}
           </div>
-          <p className="mt-4 text-[10px] text-[#777]">
-            Les fichiers affichés sont des exemples de démonstration.
-          </p>
         </main>
       </div>
     </div>

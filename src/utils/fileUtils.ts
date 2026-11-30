@@ -1,4 +1,4 @@
-import type { FileRecord } from "./types"
+import type { Fichier } from "../features/fichier/fichier.types"
 
 export function formatFileSize(file: File) {
   if (file.size < 1024 * 1024) {
@@ -10,15 +10,20 @@ export function formatFileSize(file: File) {
   })} Mo`
 }
 
-export function getExpiryLabel(file: FileRecord) {
-  if (file.isExpired) {
+export function getExpiryLabel(fichier: Fichier) {
+  if (fichier.isExpired) {
     return "Ce fichier a expiré, il n'est plus stocké chez nous."
   }
-  if (file.expiresInDays === 0) {
+
+  const ajourdhui = new Date();
+  const date = new Date(fichier.expiration_date);
+  const expiresInDays = Math.floor((ajourdhui.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+
+  if (expiresInDays === 0) {
     return "Expire aujourd'hui"
   }
-  if (file.expiresInDays === 1) {
+  if (expiresInDays === 1) {
     return "Expire demain"
   }
-  return `Expire dans ${file.expiresInDays} jours`
+  return `Expire dans ${expiresInDays} jours`
 }

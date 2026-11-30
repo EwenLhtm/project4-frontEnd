@@ -1,8 +1,9 @@
 import { configureStore } from '@reduxjs/toolkit';
+import FichierReducer from '../features/fichier/fichierSlice';
 
 export const store = configureStore({
     reducer: {
-
+        fichiers: FichierReducer,
     }
 });
 
