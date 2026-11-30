@@ -4,18 +4,22 @@ import { useNavigate } from "react-router-dom";
  
 export default function HomePage() {
   const navigate = useNavigate();
-  const isSignedIn: boolean = false;
 
   function onChooseFile() {
     navigate("/upload")
   }
+
   function onAction() {
-    navigate("/login")
+    if (localStorage.getItem("token")) {
+      navigate('/dashboard');
+    }else {
+      navigate('/login');
+    }
   }
 
   return (
     <PageLayout
-      actionLabel={isSignedIn ? "Mon espace" : "Se connecter"}
+      actionLabel={localStorage.getItem("token") ? "Mon espace" : "Se connecter"}
       onAction={onAction}
     >
       <div className="flex flex-col items-center gap-7 text-center">

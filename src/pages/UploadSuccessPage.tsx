@@ -18,17 +18,22 @@ export function UploadSuccessPage() {
   };
   const shareUrl: string = "";
   const notice: Notice | null = null;
-  const isSignedIn: boolean = false;
 
   function onCopy() {};
+  
   function onOpen() {};
+
   function onAction() {
-    navigate('/login')
+    if (localStorage.getItem("token")) {
+      navigate('/dashboard');
+    }else {
+      navigate('/login');
+    }
   };
 
   return (
     <PageLayout
-      actionLabel={isSignedIn ? "Mon espace" : "Se connecter"}
+      actionLabel={localStorage.getItem("token") ? "Mon espace" : "Se connecter"}
       onAction={onAction}
     >
       <section className="w-full max-w-[500px] rounded-lg bg-white p-5 shadow-[0_8px_28px_rgba(94,48,42,0.12)] sm:p-7">

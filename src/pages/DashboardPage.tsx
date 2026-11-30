@@ -23,12 +23,17 @@ export function DashboardPage() {
   const notice: Notice | null = null;
 
   function onFilterChange() {};
+  
   function onAddFile() {
     navigate('/upload');
   };
+
   function onLogout() {
+    localStorage.clear();
+
     navigate('/');
   };
+
   function onDelete(id: number) {};
   function onOpenFile(file: FileRecord) {};
 
