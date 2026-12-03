@@ -1,6 +1,6 @@
 export type FichierData = {
     file: File;
-    expiration_time: number;
+    expiration_time: string;
     password?: string ;
     tags?: string[];
 }

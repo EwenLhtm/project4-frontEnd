@@ -14,7 +14,7 @@ export function DownloadPage() {
     size: 10,
     expiresInDays: 1,
     isExpired: false,
-    password: ""
+    password: "fdsfqs"
   };
 
   const [password, setPassword] = useState("");

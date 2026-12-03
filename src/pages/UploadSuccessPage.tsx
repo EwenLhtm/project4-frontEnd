@@ -2,26 +2,36 @@ import { Copy, File } from "lucide-react"
 import { NoticeMessage } from "../components/common/NoticeMessage"
 import { PageLayout } from "../components/common/PageLayout"
 import { buttonClass } from "../utils/styles"
-import type { FileRecord, Notice } from "../utils/types"
-import { useNavigate } from "react-router-dom"
+import type {  Notice } from "../utils/types"
+import type { Fichier } from "../features/fichier/fichier.types"
+import { useNavigate, useLocation } from "react-router-dom"
+import { getDayLeft, formatFileSize } from "../utils/fileUtils"
+import { useState } from "react";
 
 export function UploadSuccessPage() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
+  const { state } = useLocation();
 
-  const file: FileRecord = {
-    id: 1,
-    name :"test",
-    size: 10,
-    expiresInDays: 1,
-    isExpired: false,
-    password: ""
+  const fichier: Fichier = state?.fichier as Fichier
+  const dayLeft = getDayLeft(fichier);
+  const sizeVisu = formatFileSize(fichier);
+  const shareUrl: string = `http://localhost/download/${fichier.url_token}`;
+  const [notice, setNotice] = useState<Notice | null>(null);
+
+  async function onCopy() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setNotice({
+        message: "Copier réussis",
+        variant: "info"
+      })
+    } catch (error) {
+      setNotice({
+        message: "Erreur lors de la copie",
+        variant: "error"
+      })
+    }
   };
-  const shareUrl: string = "";
-  const notice: Notice | null = null;
-
-  function onCopy() {};
-  
-  function onOpen() {};
 
   function onAction() {
     if (localStorage.getItem("token")) {
@@ -44,17 +54,17 @@ export function UploadSuccessPage() {
           <div className="flex items-center gap-3 text-xs">
             <File size={16} aria-hidden="true" />
             <div className="min-w-0">
-              <p className="truncate font-medium">{file.name}</p>
-              <p className="text-[10px] text-[#777]">{file.size}</p>
+              <p className="truncate font-medium">{fichier.name}</p>
+              <p className="text-[10px] text-[#777]">{sizeVisu}</p>
             </div>
           </div>
           <p className="text-xs leading-5">
             Félicitations, ton fichier sera conservé chez nous pendant{" "}
-            {file.expiresInDays === 1
+            {dayLeft === 1
               ? "une journée"
-              : file.expiresInDays === 7
+              : dayLeft === 7
                 ? "une semaine"
-                : `${file.expiresInDays} jours`}
+                : `${dayLeft} jours`}
             !
           </p>
           <div className="rounded-md bg-[#f7f5f4] px-3 py-2 text-xs text-[#b9784a]">
@@ -69,16 +79,6 @@ export function UploadSuccessPage() {
             Copier le lien
           </button>
           <NoticeMessage notice={notice} />
-          <p className="text-center text-[10px] text-[#777]">
-            Aperçu local : aucun fichier n'a été envoyé à un serveur.
-          </p>
-          <button
-            type="button"
-            className="text-xs text-[#a66a42] underline"
-            onClick={onOpen}
-          >
-            Ouvrir l'aperçu du téléchargement
-          </button>
         </div>
       </section>
     </PageLayout>
