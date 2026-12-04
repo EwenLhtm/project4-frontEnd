@@ -104,10 +104,16 @@ export async function getInfo(
 
 export async function download(
     url_token: string,
-    file_name: string
+    file_name: string,
+    password: string
 ) {
+    const formData = new FormData();
+
+    formData.append("password", password);
+
     const response = await fetch(`${API_URL}/download/${url_token}`, {
-        method: 'GET'
+        method: 'POST',
+        body: formData
     });
 
     if (!response.ok)  {

@@ -25,12 +25,14 @@ export function DownloadPage() {
     try {
       const fichierResponse = await getInfo(token as string);
       setFile(fichierResponse.fichier as Fichier);
+      setIsPassword(fichierResponse.password as boolean);
       setDayLeft(getDayLeft(fichierResponse.fichier as Fichier));
     } catch (error) {
       console.error("Erreur lors de la récupération du fichier");
     }
   }
 
+  const [isPassword, setIsPassword] = useState(false);
   const [password, setPassword] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [dayLeft, setDayLeft] = useState(0);
@@ -39,7 +41,7 @@ export function DownloadPage() {
     event.preventDefault();
 
     try {
-      await download(token as string, file!.name);
+      await download(token as string, file!.name, password);
 
       setNotice( {
         message: "Le téléchargement s'est correctement lancé",
@@ -54,7 +56,10 @@ export function DownloadPage() {
 
     }
   };
-  function onBack() {};
+
+  function onBack() {
+    navigate('/');
+  };
 
   function onAction() {
     if (localStorage.getItem("token")) {
@@ -99,7 +104,7 @@ export function DownloadPage() {
                       : `${dayLeft} jours`
                   }.`}
             </Alert>
-            {file.password && (
+            {isPassword && (
               <Input
                 label="Mot de passe"
                 type="password"
@@ -112,7 +117,7 @@ export function DownloadPage() {
             <button
               type="submit"
               className={buttonClass}
-              disabled={file.isExpired || (Boolean(file.password) && !password)}
+              disabled={file.isExpired || (Boolean(isPassword) && !password)}
             >
               <Download size={14} aria-hidden="true" />
               Télécharger

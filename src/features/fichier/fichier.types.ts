@@ -9,6 +9,7 @@ export type FichierResponse = {
     message: string;
     fichier?: Fichier;
     fichiers?: Fichier[];
+    password?: boolean;
 }
 
 export type  Fichier = {
@@ -20,6 +21,6 @@ export type  Fichier = {
     upload_date: string;
     expiration_date: string;
     isExpired: boolean;
-    password?: string;
+    password?: boolean;
     tags: string[];
 }
