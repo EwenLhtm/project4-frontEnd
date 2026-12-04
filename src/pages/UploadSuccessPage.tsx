@@ -15,7 +15,7 @@ export function UploadSuccessPage() {
   const fichier: Fichier = state?.fichier as Fichier
   const dayLeft = getDayLeft(fichier);
   const sizeVisu = formatFileSize(fichier);
-  const shareUrl: string = `http://localhost/download/${fichier.url_token}`;
+  const shareUrl: string = `${window.location.origin}/download/${fichier.url_token}`;
   const [notice, setNotice] = useState<Notice | null>(null);
 
   async function onCopy() {
