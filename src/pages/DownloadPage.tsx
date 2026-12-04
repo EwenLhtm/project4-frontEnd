@@ -4,31 +4,70 @@ import { Input } from "../components/common/Input"
 import { NoticeMessage } from "../components/common/NoticeMessage"
 import { PageLayout } from "../components/common/PageLayout"
 import { buttonClass } from "../utils/styles"
-import type { FileRecord, Notice } from "../utils/types"
-import { useState } from "react"
+import type { Notice } from "../utils/types"
+import { useEffect, useState, type FormEvent } from "react"
+import { useNavigate, useParams } from "react-router-dom"
+import type { Fichier } from "../features/fichier/fichier.types"
+import { download, getInfo } from "../features/fichier/fichierService"
+import { formatFileSize, getDayLeft } from "../utils/fileUtils"
 
 export function DownloadPage() {
-  const file: FileRecord | null = {
-    id: 1,
-    name :"test",
-    size: 10,
-    expiresInDays: 1,
-    isExpired: false,
-    password: "fdsfqs"
-  };
+  const navigate = useNavigate();
+  const { token } = useParams<{ token: string}>();
+
+  const [file, setFile] = useState<Fichier | null>(null)
+  
+  useEffect(() => {
+    fetchFile();
+  }, [token]);
+
+  const fetchFile = async () => {
+    try {
+      const fichierResponse = await getInfo(token as string);
+      setFile(fichierResponse.fichier as Fichier);
+      setDayLeft(getDayLeft(fichierResponse.fichier as Fichier));
+    } catch (error) {
+      console.error("Erreur lors de la récupération du fichier");
+    }
+  }
 
   const [password, setPassword] = useState("");
-  const notice: Notice | null = null;
-  const isSignedIn: boolean = false;
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [dayLeft, setDayLeft] = useState(0);
 
-  function onDownload() {};
+  async function onDownload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    try {
+      await download(token as string, file!.name);
+
+      setNotice( {
+        message: "Le téléchargement s'est correctement lancé",
+        variant: "info"
+      })
+    }catch (error: any) {
+      setNotice( {
+        message: error.message,
+        variant: "error"
+      })
+    } finally {
+
+    }
+  };
   function onBack() {};
-  function onAction() {};
+
+  function onAction() {
+    if (localStorage.getItem("token")) {
+      navigate('/dashboard');
+    }else {
+      navigate('/login');
+    }
+  };
 
 
   return (
     <PageLayout
-      actionLabel={isSignedIn ? "Mon espace" : "Se connecter"}
+      actionLabel={localStorage.getItem("token") ? "Mon espace" : "Se connecter"}
       onAction={onAction}
     >
       <section className="w-full max-w-[520px] rounded-lg bg-white p-5 shadow-[0_8px_28px_rgba(94,48,42,0.12)] sm:p-7">
@@ -48,16 +87,16 @@ export function DownloadPage() {
               <File size={16} aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{file.name}</p>
-                <p className="text-[10px] text-[#777]">{file.size}</p>
+                <p className="text-[10px] text-[#777]">{formatFileSize(file)}</p>
               </div>
             </div>
             <Alert variant={file.isExpired ? "error" : "info"}>
               {file.isExpired
                 ? "Ce fichier a expiré, il n'est plus stocké chez nous."
                 : `Ce fichier expire dans ${
-                    file.expiresInDays === 1
+                    dayLeft === 1
                       ? "1 jour"
-                      : `${file.expiresInDays} jours`
+                      : `${dayLeft} jours`
                   }.`}
             </Alert>
             {file.password && (
@@ -79,9 +118,6 @@ export function DownloadPage() {
               Télécharger
             </button>
             <NoticeMessage notice={notice} />
-            <p className="text-center text-[10px] text-[#777]">
-              Les téléchargements sont simulés dans cette maquette front-end.
-            </p>
           </form>
         )}
       </section>

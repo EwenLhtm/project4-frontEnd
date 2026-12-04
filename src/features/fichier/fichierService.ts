@@ -101,3 +101,31 @@ export async function getInfo(
     const fichierResponse = await response.json() as FichierResponse;
     return fichierResponse;
 }
+
+export async function download(
+    url_token: string,
+    file_name: string
+) {
+    const response = await fetch(`${API_URL}/download/${url_token}`, {
+        method: 'GET'
+    });
+
+    if (!response.ok)  {
+        const errorData = await response.json().catch(() => null);
+
+        throw new Error(errorData?.error || "Failed to download the file");
+    }
+
+    const blob = await response.blob();
+
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file_name;
+    document.body.appendChild(link);
+    link.click();
+
+    link.remove();
+    window.URL.revokeObjectURL(url);
+}

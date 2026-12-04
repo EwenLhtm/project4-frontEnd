@@ -2,7 +2,7 @@ import { Download, File, LockKeyhole, LogOut, Plus, Trash2 } from "lucide-react"
 import { SegmentedControl } from "../components/common/SegmentedControl"
 import { NoticeMessage } from "../components/common/NoticeMessage"
 import { buttonClass } from "../utils/styles"
-import type { FileRecord, Notice } from "../utils/types"
+import type { Notice } from "../utils/types"
 import { getExpiryLabel } from "../utils/fileUtils"
 import { useNavigate } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../hooks/redux"
@@ -14,7 +14,7 @@ export function DashboardPage() {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
-  const { fichiers, error } = useAppSelector((state) => state.fichiers);
+  const { fichiers } = useAppSelector((state) => state.fichiers);
 
   useEffect(() => {
     dispatch(fetchFichier());
@@ -36,7 +36,13 @@ export function DashboardPage() {
   };
 
   function onDelete(id: number) {};
-  function onOpenFile(fichier: Fichier) {};
+  function onOpenFile(fichier: Fichier) {
+      navigate("/link", {
+        state: {
+          fichier: fichier
+        }
+      })
+  };
 
   const visibleFiles = fichiers.filter(fichier => {
     if (filter === "active") return !fichier.isExpired

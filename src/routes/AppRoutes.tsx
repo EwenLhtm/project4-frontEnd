@@ -13,7 +13,7 @@ export default function AppRoutes() {
         <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/dashboard" element={<DashboardPage/>} />
-            <Route path="/download" element={<DownloadPage/>} />
+            <Route path="/download/:token" element={<DownloadPage/>} />
             <Route path="/login" element={<LoginPage/>} />
             <Route path="/register" element={<RegisterPage/>} />
             <Route path="/upload" element={<UploadPage/>} />
