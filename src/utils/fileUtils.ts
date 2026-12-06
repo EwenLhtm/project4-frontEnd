@@ -13,7 +13,7 @@ export function formatFileSize(file: File | Fichier) {
 export function getDayLeft(fichier: Fichier) {
   const ajourdhui = new Date();
   const date = new Date(fichier.expiration_date);
-  const expiresInDays = Math.floor((ajourdhui.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+  const expiresInDays = Math.floor((date.getTime() - ajourdhui.getTime()) / (1000 * 60 * 60 * 24));
 
   return expiresInDays;
 }
