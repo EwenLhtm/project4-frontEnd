@@ -22,5 +22,5 @@ export type  Fichier = {
     expiration_date: string;
     isExpired: boolean;
     password?: boolean;
-    tags: string[];
+    tags: [{ name: string }];
 }

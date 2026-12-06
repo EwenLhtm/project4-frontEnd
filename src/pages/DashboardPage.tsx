@@ -16,13 +16,38 @@ export function DashboardPage() {
   const dispatch = useAppDispatch();
 
   const { fichiers } = useAppSelector((state) => state.fichiers);
+  const [filter, setFilter] = useState("all");
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [filterList, setFilterList] = useState([
+                { label: "Tous", value: "all" },
+                { label: "Actifs", value: "active" },
+                { label: "Expiré", value: "expired" },
+              ]);
 
   useEffect(() => {
     dispatch(fetchFichier());
   }, [dispatch]);
 
-  const [filter, setFilter] = useState("all");
-  const [notice, setNotice] = useState<Notice | null>(null);
+  useEffect(() => {
+    const newFilterList = fichiers.flatMap((fichier) =>
+      fichier.tags.map((tag) => ({
+        label: tag.name,
+        value: tag.name,
+      }))
+    );
+
+    // Supprime les doublons
+    const uniqueFilters = Array.from(
+      new Map(newFilterList.map((filter) => [filter.value, filter])).values()
+    );
+
+    setFilterList([
+      { label: "Tous", value: "all" },
+      { label: "Actifs", value: "active" },
+      { label: "Expiré", value: "expired" },
+      ...uniqueFilters
+    ]);
+  }, [fichiers]);
 
   function onFilterChange(value: string) {
     setFilter(value);
@@ -60,9 +85,11 @@ export function DashboardPage() {
   };
 
   const visibleFiles = fichiers.filter(fichier => {
+    if (filter === "all" ) return true
     if (filter === "active") return !fichier.isExpired
     if (filter === "expired") return fichier.isExpired
-    return true
+    
+    return fichier.tags.some((tag) => tag.name === filter);
   })
 
   return (
@@ -89,11 +116,7 @@ export function DashboardPage() {
             <h1 className="text-xl font-semibold">Mes fichiers</h1>
             <SegmentedControl
               ariaLabel="Filtrer les fichiers"
-              options={[
-                { label: "Tous", value: "all" },
-                { label: "Actifs", value: "active" },
-                { label: "Expiré", value: "expired" },
-              ]}
+              options={filterList}
               value={filter}
               onChange={onFilterChange}
             />
