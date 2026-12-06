@@ -7,8 +7,9 @@ import { getExpiryLabel } from "../utils/fileUtils"
 import { useNavigate } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../hooks/redux"
 import { fetchFichier } from "../features/fichier/fichierSlice"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import type { Fichier } from "../features/fichier/fichier.types"
+import { remove } from "../features/fichier/fichierService"
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -20,10 +21,12 @@ export function DashboardPage() {
     dispatch(fetchFichier());
   }, [dispatch]);
 
-  const filter: string = "Tous";
-  const notice: Notice | null = null;
+  const [filter, setFilter] = useState("all");
+  const [notice, setNotice] = useState<Notice | null>(null);
 
-  function onFilterChange() {};
+  function onFilterChange(value: string) {
+    setFilter(value);
+  };
   
   function onAddFile() {
     navigate('/upload');
@@ -35,7 +38,19 @@ export function DashboardPage() {
     navigate('/');
   };
 
-  function onDelete(id: number) {};
+  async function onDelete(id: number) {
+    try {
+      await remove(id);
+
+      dispatch(fetchFichier());
+    } catch (error: any ) {
+      setNotice( {
+        message: error.message,
+        variant: "error"
+      })
+    }
+  };
+
   function onOpenFile(fichier: Fichier) {
       navigate("/link", {
         state: {
