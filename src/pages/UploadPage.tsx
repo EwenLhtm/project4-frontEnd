@@ -6,7 +6,7 @@ import { PageLayout } from "../components/common/PageLayout"
 import { buttonClass } from "../utils/styles"
 import type { Notice } from "../utils/types"
 import { formatFileSize } from "../utils/fileUtils"
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import type { FichierResponse } from "../features/fichier/fichier.types"
 import { upload } from "../features/fichier/fichierService"
@@ -17,6 +17,7 @@ export function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [file, setFile] = useState<File|null>(state?.file as File | null);
+  const [tags, setTags] = useState<string[]>([""]);
   const [password, setPassword] = useState("");
   const [expiration, setExpirations] = useState("1");
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -30,9 +31,19 @@ export function UploadPage() {
   ) => {
     const newFile = event.target.files?.[0];
 
-    if (!file) return;
+    if (!newFile) return;
 
     setFile(newFile as File);
+  };
+
+  const addTagInput = () => {
+    setTags((prev) => [...prev, ""]);
+  };
+
+  const updateTag = (index: number, value: string) => {
+    setTags((prev) =>
+      prev.map((tag, i) => (i === index ? value : tag))
+    );
   };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -42,7 +53,8 @@ export function UploadPage() {
       const fichierResponse: FichierResponse = await upload({
         file: file as File,
         expiration_time: expiration,
-        password: password
+        password: password,
+        tags: tags
       })
 
       navigate("/link", {
@@ -132,6 +144,36 @@ export function UploadPage() {
             ]}
             className="gap-1"
           />
+
+          {localStorage.getItem("token") !== null && (
+            <>
+              <label className="text-sm font-medium">Tag</label>
+
+              {tags.map((tag, index) => (
+                <div key={index} className="flex items-center gap-2 w-full">
+                  <Input
+                    label=""
+                    type="text"
+                    placeholder="Ajouter un tag..."
+                    value={tag}
+                    disabled={index !== tags.length - 1}
+                    onChange={(value) => updateTag(index, value)}
+                  />
+
+                  {index === tags.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={addTagInput}
+                      className={buttonClass}
+                      aria-label="Ajouter un tag"
+                    >
+                      +
+                    </button>
+                  )}
+                </div>
+              ))}
+            </>
+          )}
 
           <NoticeMessage notice={notice} />
 

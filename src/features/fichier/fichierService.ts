@@ -36,7 +36,9 @@ export async function upload(
 
     if(data.tags) {
         data.tags.forEach((tag) => {
-            formData.append("tags[]", tag);
+            if (tag != "") {
+                formData.append("tags[]", tag);
+            }
         });
     }
 
