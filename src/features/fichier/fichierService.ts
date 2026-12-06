@@ -40,35 +40,23 @@ export async function upload(
         });
     }
 
-    const response = await fetch(`${API_URL}/upload`, {
-        method: 'POST',
-        headers: {
-            'accept': 'appplication/json',
+    var url: string = `${API_URL}/upload`;
+    var headers: {accept: string, Authorization?: string} = {
+            'accept': 'application/json',
             'Authorization': `Bearer ${localStorage.getItem("token")}`       
-        },
-        body: formData
-    });
-
-    if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-
-        throw new Error(errorData?.message || 'Failed to upload file');
     }
 
-    const fichierData = await response.json() as FichierResponse;
-    return fichierData;
-}
+    if (!localStorage.getItem("token")) {
+        url+= "_anonymous";
+        headers = {
+            'accept': 'application/json'
+        }
+    } 
 
-export async function upload_anonymous(
-    data: FichierData
-): Promise<FichierResponse> {
-    const response = await fetch(`${API_URL}/upload`, {
+    const response = await fetch(url, {
         method: 'POST',
-        headers: {
-            'content-type': 'multipart/form-data',
-            'accept': 'multipart/form-data',      
-        },
-        body: JSON.stringify(data)
+        headers: headers,
+        body: formData
     });
 
     if (!response.ok) {
@@ -134,4 +122,25 @@ export async function download(
 
     link.remove();
     window.URL.revokeObjectURL(url);
+}
+
+export async function remove(
+    id: number
+): Promise<FichierResponse> {
+    const response = await fetch(`${API_URL}/delete/${id}`, {
+        method: 'DELETE',
+        headers: {
+            'content-type': 'application/json',
+            'accept': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem("token")}`
+        }
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+
+        throw new Error(errorData?.message || "Failed to delete"); 
+    }
+
+    return await response.json() as FichierResponse;
 }
