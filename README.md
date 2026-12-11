@@ -1,33 +1,44 @@
-# vite-template-redux
+# Project 4 - Frontend
 
-The official Redux + TypeScript template for [Vite](https://vite.dev/). Uses [Redux Toolkit](https://redux-toolkit.js.org/), [React Redux](https://react-redux.js.org/), [Vitest](https://vitest.dev/), and [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/).
+Interface web React et TypeScript pour le transfert et la gestion de fichiers.
+Elle communique avec l'API Symfony du dossier `backEnd`.
+
+## Installation et démarrage
+
+Prérequis : Node.js et npm.
 
 ```sh
-npx tiged reduxjs/redux-templates/packages/vite-template-redux my-app
-cd my-app
-npm install
+npm ci
 ```
 
-Or try it in the browser: [Open in StackBlitz](https://stackblitz.com/github/reduxjs/redux-templates/tree/master/packages/vite-template-redux)
+Configurer l'URL de base de l'API dans `.env.local` :
 
-The `overrides` field in `package.json` pins `rolldown` to 1.2.8 because 1.2.9 crashes on startup inside StackBlitz's WebContainer ([stackblitz/webcontainer-core#2167](https://github.com/stackblitz/webcontainer-core/issues/2167)). It has no effect in the pnpm workspace; npm applies it when the folder is installed on its own. Remove it once rolldown ships a fix.
+```dotenv
+VITE_API_URL=http://localhost/api
+```
 
-## What's inside
+La valeur doit pointer vers la base `/api` du backend. Avec l'environnement
+Docker, le frontend est servi à `http://localhost` et l'API est routée par
+Nginx sous `/api`.
 
-- `src/app/store.ts` - the Redux store, set up with `combineSlices` and `configureStore`, plus a `makeStore` factory and the `RootState` / `AppDispatch` types
-- `src/app/hooks.ts` - pre-typed `useAppSelector` and `useAppDispatch`
-- `src/features/counter` - a `createSlice` example with a thunk, plus tests
-- `src/features/quotes` - an RTK Query API slice fetching from a public API
-- `src/utils/test-utils.tsx` - a `renderWithProviders` helper for testing components that use the store
+Démarrer le serveur de développement :
 
-Linting and formatting use [oxlint](https://oxc.rs/docs/guide/usage/linter) and [oxfmt](https://oxc.rs/docs/guide/usage/formatter).
+```sh
+npm run dev
+```
 
-## Scripts
+## Documentation de l'API
 
-- `dev` / `start` - start the dev server
-- `build` - build for production
-- `preview` - preview the production build locally
-- `test` - run the tests once
-- `lint` / `lint:fix` - lint with oxlint
-- `format` / `format:check` - format with oxfmt
-- `type-check` - run the TypeScript compiler without emitting
+Le contrat d'interface frontend/backend, comprenant les routes, les formats
+des requêtes et réponses, l'authentification et les erreurs, est documenté
+dans [`../backEnd/docs/API.md`](../backEnd/docs/API.md). L'API expose aussi
+Swagger UI à `/api/doc` et le document OpenAPI JSON à `/api/doc.json`.
+
+## Vérification
+
+```sh
+npm run type-check
+npm run lint
+npm run test:run
+npm run build
+```
