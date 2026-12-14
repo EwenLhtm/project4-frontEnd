@@ -146,7 +146,7 @@ export function DashboardPage() {
                     <p className="truncate text-sm font-medium">{file.name}</p>
                     <p
                       className={`mt-0.5 text-[11px] ${
-                        file.isExpired ? "text-[#c95f5b]" : "text-[#777]"
+                        file.isExpired ? "text-[#B30000]" : "text-[#575757]"
                       }`}
                     >
                       {getExpiryLabel(file)}

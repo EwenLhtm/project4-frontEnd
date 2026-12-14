@@ -57,6 +57,7 @@ export default function HomePage() {
           type="file"
           hidden
           onChange={handleFileChange}
+          aria-hidden="true"
         />
       </div>
     </PageLayout>

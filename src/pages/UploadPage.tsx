@@ -103,7 +103,7 @@ export function UploadPage() {
                 {file?.name ?? "Aucun fichier sélectionné"}
               </p>
               {file && (
-                <p className="text-[10px] text-[#777]">
+                <p className="text-[10px] text-[#575757]">
                   {formatFileSize(file)}
                 </p>
               )}

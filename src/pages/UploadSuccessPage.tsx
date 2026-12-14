@@ -55,7 +55,7 @@ export function UploadSuccessPage() {
             <File size={16} aria-hidden="true" />
             <div className="min-w-0">
               <p className="truncate font-medium">{fichier.name}</p>
-              <p className="text-[10px] text-[#777]">{sizeVisu}</p>
+              <p className="text-[10px] text-[#575757]">{sizeVisu}</p>
             </div>
           </div>
           <p className="text-xs leading-5">
@@ -67,7 +67,7 @@ export function UploadSuccessPage() {
                 : `${dayLeft} jours`}
             !
           </p>
-          <div className="rounded-md bg-[#f7f5f4] px-3 py-2 text-xs text-[#b9784a]">
+          <div className="rounded-md bg-[#f7f5f4] px-3 py-2 text-xs text-[#794D2F]">
             {shareUrl}
           </div>
           <button

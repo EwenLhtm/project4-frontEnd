@@ -41,7 +41,7 @@ export function SegmentedControl({
             onChange={() => onChange(option.value)}
             className="peer sr-only"
           />
-          <span className="flex-1 rounded-full px-2.5 py-1 text-center text-xs leading-4 text-[#222] transition-colors peer-checked:bg-[#e9796a] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#e9796a]">
+          <span className="flex-1 rounded-full px-2.5 py-1 text-center text-xs leading-4 text-[#222] transition-colors peer-checked:bg-[#A42919] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#e9796a]">
             {option.label}
           </span>
         </label>

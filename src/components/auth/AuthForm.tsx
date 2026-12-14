@@ -100,7 +100,7 @@ export function AuthForm({
 
           <button
             type="button"
-            className="self-center py-1 text-xs text-[#b9784a] hover:underline"
+            className="self-center py-1 text-xs text-[#824827] hover:underline"
             onClick={onSwitchMode}
           >
             {isLogin ? "Créer un compte" : "J'ai déjà un compte"}
